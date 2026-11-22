@@ -1,0 +1,134 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  AGENT
+  ADMIN
+}
+
+enum TicketStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_FOR_CUSTOMER
+  RESOLVED
+  CLOSED
+}
+
+enum Priority {
+  URGENT
+  MEDIUM
+  LOW
+}
+
+enum MessageType {
+  PUBLIC_REPLY
+  PRIVATE_NOTE
+}
+
+enum SenderType {
+  AGENT
+  CUSTOMER
+  SYSTEM
+}
+
+enum ActivityAction {
+  TICKET_CREATED
+  TICKET_ASSIGNED
+  PRIORITY_CHANGED
+  STATUS_CHANGED
+  PUBLIC_REPLY_SENT
+  PRIVATE_NOTE_ADDED
+  WAITING_CUSTOMER_STARTED
+  WAITING_CUSTOMER_ENDED
+  TICKET_REOPENED
+  TICKET_RESOLVED
+  AUTO_CLOSED_INACTIVITY
+}
+
+model User {
+  id           String           @id @default(uuid())
+  email        String           @unique
+  name         String
+  passwordHash String
+  role         Role             @default(AGENT)
+  assignedTickets Ticket[]      @relation("AssignedTickets")
+  messages     Message[]
+  activities   TicketActivity[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+}
+
+model Ticket {
+  id                                    String           @id
+  ticketNumber                          Int              @unique @default(autoincrement())
+  customerName                          String
+  customerEmail                         String
+  subject                               String
+  description                           String
+  priority                              Priority         @default(MEDIUM)
+  status                                TicketStatus     @default(OPEN)
+  assignedToId                          String?
+  assignedTo                            User?            @relation("AssignedTickets", fields: [assignedToId], references: [id])
+  slaFirstResponseDeadline              DateTime
+  slaResolutionDeadline                 DateTime
+  firstResponseAt                       DateTime?
+  resolvedAt                            DateTime?
+  closedAt                              DateTime?
+  waitingStartedAt                      DateTime?
+  totalWaitingMinutes                   Int              @default(0)
+  preservedRemainingFirstResponseMinutes Int?
+  preservedRemainingResolutionMinutes    Int?
+  messages                              Message[]
+  activities                            TicketActivity[]
+  createdAt                             DateTime         @default(now())
+  updatedAt                             DateTime         @updatedAt
+
+  @@index([status])
+  @@index([priority])
+  @@index([assignedToId])
+}
+
+model Message {
+  id         String      @id @default(uuid())
+  ticketId   String
+  ticket     Ticket      @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  senderId   String?
+  sender     User?       @relation(fields: [senderId], references: [id])
+  senderName String
+  senderType SenderType  @default(AGENT)
+  type       MessageType @default(PUBLIC_REPLY)
+  content    String
+  createdAt  DateTime    @default(now())
+
+  @@index([ticketId])
+  @@index([type])
+}
+
+model TicketActivity {
+  id        String         @id @default(uuid())
+  ticketId  String
+  ticket    Ticket         @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  actorId   String?
+  actor     User?          @relation(fields: [actorId], references: [id])
+  actorName String
+  action    ActivityAction
+  details   String
+  metadata  Json?
+  createdAt DateTime       @default(now())
+
+  @@index([ticketId])
+  @@index([createdAt])
+}
+
+model Holiday {
+  id        String   @id @default(uuid())
+  name      String
+  date      DateTime @unique
+  createdAt DateTime @default(now())
+}
