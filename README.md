@@ -2,6 +2,9 @@
 
 > Built for **Arvo Systems** to replace legacy shared spreadsheets and WhatsApp channels with an enterprise-grade helpdesk system.
 
+- **GitHub Repository**: [https://github.com/Sonasiju/frontdesk-support-system](https://github.com/Sonasiju/frontdesk-support-system)
+- **Live Demo URL**: *(Deploying on Render / Cloud)*
+
 Frontdesk is a full-stack, production-ready support ticket platform architected to solve critical real-world support operational failures, including concurrent ticket assignment conflicts, sensitive internal note leakage, working-hours SLA tracking, customer inactivity auto-closure, and immutable audit logs.
 
 ---
