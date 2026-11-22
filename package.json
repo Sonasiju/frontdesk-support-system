@@ -5,8 +5,8 @@
   "description": "Frontdesk - Customer Support Ticket System for Arvo Systems",
   "scripts": {
     "start": "npx prisma db push --schema=backend/prisma/schema.prisma --accept-data-loss && npx tsx backend/prisma/seed.ts && node backend/dist/index.js",
-    "deploy:build": "npm run install:all && npm run build:frontend && npm run prisma:generate && npm run build:backend",
-    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "deploy:build": "npm --prefix backend install --include=dev && npm --prefix frontend install --include=dev && npm run build:frontend && npm run prisma:generate && npm run build:backend",
+    "install:all": "npm --prefix backend install --include=dev && npm --prefix frontend install --include=dev",
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
     "build:backend": "npm --prefix backend run build",

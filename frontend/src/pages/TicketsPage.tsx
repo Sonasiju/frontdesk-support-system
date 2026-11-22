@@ -129,7 +129,7 @@ export const TicketsPage: React.FC<{ filterMyTickets?: boolean }> = ({ filterMyT
                 >
                   <option value="ALL">All Agents</option>
                   <option value="unassigned">Unassigned</option>
-                  {agents.map((ag) => (
+                  {agents.map((ag: User) => (
                     <option key={ag.id} value={ag.id}>
                       {ag.name}
                     </option>
@@ -182,7 +182,7 @@ export const TicketsPage: React.FC<{ filterMyTickets?: boolean }> = ({ filterMyT
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {tickets.map((t) => (
+                  {tickets.map((t: Ticket) => (
                     <tr key={t.id} className="hover:bg-slate-50/80 transition group">
                       {/* ID */}
                       <td className="px-6 py-4 font-mono font-bold text-brand-600">

@@ -208,7 +208,7 @@ describe('Frontdesk End-to-End System Integration Tests', () => {
     expect(agentView.rows.length).toBe(2);
 
     // Customer query retrieves ONLY PUBLIC_REPLY
-    const customerView = await pg.query(
+    const customerView = await pg.query<{ id: string; type: string; content: string }>(
       `SELECT * FROM "Message" WHERE "ticketId" = $1 AND "type" = 'PUBLIC_REPLY' ORDER BY "createdAt" ASC`,
       [ticketId]
     );
